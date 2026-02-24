@@ -1,28 +1,27 @@
-module.exports = app => {
-  const tutorials = require("../controllers/tutorial.controller.js");
+const db = require("../models");
+const Tutorial = db.tutorials;
 
-  var router = require("express").Router();
+// Create
+exports.create = (req, res) => {
+  if (!req.body.title) {
+    return res.status(400).send({ message: "Title cannot be empty!" });
+  }
 
-  // Create a new Tutorial
-  router.post("/", tutorials.create);
+  const tutorial = new Tutorial({
+    title: req.body.title,
+    description: req.body.description,
+    published: req.body.published || false
+  });
 
-  // Retrieve all Tutorials
-  router.get("/", tutorials.findAll);
+  tutorial
+    .save()
+    .then(data => res.send(data))
+    .catch(err => res.status(500).send({ message: err.message }));
+};
 
-  // Retrieve all published Tutorials
-  router.get("/published", tutorials.findAllPublished);
-
-  // Retrieve a single Tutorial with id
-  router.get("/:id", tutorials.findOne);
-
-  // Update a Tutorial with id
-  router.put("/:id", tutorials.update);
-
-  // Delete a Tutorial with id
-  router.delete("/:id", tutorials.delete);
-
-  // Create a new Tutorial
-  router.delete("/", tutorials.deleteAll);
-
-  app.use("/api/tutorials", router);
+// Find all
+exports.findAll = (req, res) => {
+  Tutorial.find()
+    .then(data => res.send(data))
+    .catch(err => res.status(500).send({ message: err.message }));
 };

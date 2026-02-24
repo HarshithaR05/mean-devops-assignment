@@ -1,15 +1,20 @@
+// backend/server.js
+
 const express = require("express");
-//const cors = require("cors");
+// const cors = require("cors"); // Enable if needed
 
 const app = express();
 
-// parse requests of content-type - application/json
+// Parse requests of content-type - application/json
 app.use(express.json());
 
-// parse requests of content-type - application/x-www-form-urlencoded
+// Parse requests of content-type - application/x-www-form-urlencoded
 app.use(express.urlencoded({ extended: true }));
 
+// Import models
 const db = require("./app/models");
+
+// Connect to MongoDB
 db.mongoose
   .connect(db.url, {
     useNewUrlParser: true,
@@ -19,19 +24,20 @@ db.mongoose
     console.log("Connected to the database!");
   })
   .catch(err => {
-    console.log("Cannot connect to the database!", err);
-    process.exit();
+    console.error("Cannot connect to the database!", err);
+    process.exit(); // Exit container if DB is not reachable
   });
 
-// simple route
+// Simple route
 app.get("/", (req, res) => {
   res.json({ message: "Welcome to Test application." });
 });
 
+// Import routes
 require("./app/routes/turorial.routes")(app);
 
-// set port, listen for requests
-const PORT = process.env.PORT || 8080;
+// Set port, listen for requests
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}.`);
 });
